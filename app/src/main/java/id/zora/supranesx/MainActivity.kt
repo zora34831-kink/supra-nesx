@@ -12,7 +12,7 @@ class MainActivity : Activity() {
  private val paper=Color.rgb(255,246,224); private val ink=Color.rgb(24,24,22)
  private val lime=Color.rgb(194,242,91); private val yellow=Color.rgb(255,211,65)
  private val blue=Color.rgb(126,205,239); private val coral=Color.rgb(255,133,112); private val purple=Color.rgb(177,158,244)
- private lateinit var prefs:android.content.SharedPreferences; private var user=""
+ private lateinit var prefs:android.content.SharedPreferences; private var user=""; private var toolTab=0
  private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
  private fun bg(c:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(22).toFloat();setStroke(dp(3),ink)}
  private fun t(s:String,z:Float,c:Int=ink)=TextView(this).apply{text=s;textSize=z;setTextColor(c);typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD);gravity=Gravity.CENTER_VERTICAL}
@@ -77,13 +77,64 @@ class MainActivity : Activity() {
   box.addView(t("Login ini masih lokal di perangkat.",11f,Color.DKGRAY));p.addView(box)
   p.addView(btn("←  BACK",yellow){landing()},LinearLayout.LayoutParams(-1,dp(55)).apply{topMargin=dp(16)});setContentView(p)
  }
+ private fun toolContent():LinearLayout {
+  val content=LinearLayout(this).apply{orientation=1;setPadding(dp(16),dp(18),dp(16),dp(18));background=bg(Color.WHITE)}
+  when(toolTab){
+   0->{
+    content.addView(t("DOWNLOAD CENTER",21f))
+    content.addView(t("Unduh file melalui tautan yang kamu masukkan.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(16))})
+    val link=EditText(this).apply{hint="Tempel tautan di sini";singleLine=true;inputType=android.text.InputType.TYPE_TEXT_VARIATION_URI;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
+    content.addView(link,LinearLayout.LayoutParams(-1,dp(54)))
+    content.addView(btn("PERIKSA TAUTAN",lime){val v=link.text.toString().trim();if(v.startsWith("https://")||v.startsWith("http://"))Toast.makeText(this,"Tautan diterima. Mesin downloader belum dihubungkan.",Toast.LENGTH_LONG).show() else Toast.makeText(this,"Masukkan tautan HTTP atau HTTPS yang valid.",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,dp(54)).apply{topMargin=dp(12)})
+    content.addView(t("Status: downloader belum terhubung ke layanan unduhan.",10f,Color.DKGRAY).apply{setPadding(0,dp(12),0,0)})
+   }
+   1->{
+    content.addView(t("TENTANG SUPRA NESX",21f))
+    content.addView(t("SUPRA NESX adalah ruang utilitas digital dengan tampilan Neo-Brutalism. Aplikasi ini dikembangkan oleh ZORADEV.",14f).apply{setPadding(0,dp(12),0,dp(15))})
+    content.addView(t("INFORMASI APLIKASI",12f).apply{setPadding(0,dp(8),0,dp(6))})
+    listOf("Nama aplikasi  •  SUPRA NESX","Versi  •  1.0.4","Developer  •  ZORADEV","Platform  •  Android Native").forEach{content.addView(t(it,13f).apply{setPadding(dp(10),dp(10),dp(10),dp(10));background=bg(paper);layoutParams=LinearLayout.LayoutParams(-1,dp(44)).apply{bottomMargin=dp(7)}})}
+   }
+   2->{
+    content.addView(t("ETALASE JUALAN",21f))
+    content.addView(t("Tempat menampilkan produk dan layanan.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(15))})
+    listOf(Triple("JASA PEMBUATAN WEBSITE","Website profil, landing page, dan kebutuhan digital.",blue),Triple("JASA DIGITAL","Layanan digital sesuai kesepakatan.",yellow),Triple("KATALOG PRODUK","Daftar produk akan ditampilkan di sini.",lime)).forEach{a->val tile=panel(a.third);tile.addView(t(a.first,15f));tile.addView(t(a.second,11f).apply{setPadding(0,dp(5),0,0)});content.addView(tile,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(10)})}
+   }
+   else->{
+    content.addView(t("PUSAT PROMOSI",21f))
+    content.addView(t("Informasi promosi dan pengumuman SUPRA NESX.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(15))})
+    val tile=panel(purple);tile.addView(t("PROMO & UPDATE",18f));tile.addView(t("Belum ada kampanye aktif. Informasi terbaru akan muncul di halaman ini.",13f).apply{setPadding(0,dp(8),0,0)});content.addView(tile)
+    content.addView(t("Pastikan informasi promosi diperiksa sebelum melakukan transaksi.",11f,Color.DKGRAY).apply{setPadding(0,dp(14),0,0)})
+   }
+  }
+  return content
+ }
  private fun app(page:String){
   val root=LinearLayout(this).apply{orientation=1;setBackgroundColor(paper)}
   val body=LinearLayout(this).apply{orientation=1;setPadding(dp(18),dp(22),dp(18),dp(20))}
-  body.addView(t("SUPRA NESX",29f));body.addView(t("CONTROL CENTER  •  $page",11f).apply{setPadding(0,dp(7),0,dp(18))})
-  val box=panel(if(page=="PROFIL")coral else Color.WHITE)
-  when(page){"HOME"->{box.addView(t("HALO, ${user.uppercase()}",22f));box.addView(t("Your space. Your control.",13f))};"ALAT"->box.addView(t("ALAT / UTILITIES",20f));"TOOLS"->box.addView(t("TOOLS",20f));else->{box.addView(t(user.uppercase(),22f));box.addView(btn("KELUAR",yellow){prefs.edit().remove("user").apply();user="";landing()})}}
-  body.addView(box);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
+  body.addView(t("SUPRA NESX",29f))
+  body.addView(t(if(page=="TOOLS")"TOOLS CENTER  •  SWIPE LEFT / RIGHT" else "CONTROL CENTER  •  $page",11f).apply{setPadding(0,dp(7),0,dp(18))})
+  if(page=="TOOLS"){
+   val labels=listOf("DOWNLOADER","TENTANG","JUALAN","PROMOSI")
+   val strip=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false;clipToPadding=false}
+   val tabs=LinearLayout(this).apply{orientation=0}
+   labels.forEachIndexed{i,label->tabs.addView(btn(label,if(i==toolTab)yellow else Color.WHITE){toolTab=i;app("TOOLS")},LinearLayout.LayoutParams(-2,dp(48)).apply{marginEnd=dp(8)})}
+   strip.addView(tabs);body.addView(strip,LinearLayout.LayoutParams(-1,dp(54)))
+   val panel=toolContent()
+   body.addView(panel,LinearLayout.LayoutParams(-1,0,1f).apply{topMargin=dp(12)})
+   var downX=0f;var downY=0f
+   panel.setOnTouchListener{v,e->
+    when(e.action){
+     android.view.MotionEvent.ACTION_DOWN->{downX=e.x;downY=e.y;true}
+     android.view.MotionEvent.ACTION_UP->{val dx=e.x-downX;val dy=e.y-downY;if(kotlin.math.abs(dx)>dp(55)&&kotlin.math.abs(dx)>kotlin.math.abs(dy)){toolTab=(toolTab+if(dx<0)1 else 3)%4;app("TOOLS")};true}
+     else->true
+    }
+   }
+  }else{
+   val box=panel(if(page=="PROFIL")coral else Color.WHITE)
+   when(page){"HOME"->{box.addView(t("HALO, ${user.uppercase()}",22f));box.addView(t("Your space. Your control.",13f))};"ALAT"->box.addView(t("ALAT / UTILITIES",20f));else->{box.addView(t(user.uppercase(),22f));box.addView(btn("KELUAR",yellow){prefs.edit().remove("user").apply();user="";landing()})}}
+   body.addView(box,LinearLayout.LayoutParams(-1,0,1f))
+  }
+  root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   val nav=LinearLayout(this).apply{orientation=0;setPadding(dp(5),dp(7),dp(5),dp(7));background=bg(Color.WHITE)}
   listOf("HOME","ALAT","TOOLS","PROFIL").forEach{item->nav.addView(btn(item,if(item==page)yellow else Color.WHITE){app(item)},LinearLayout.LayoutParams(0,dp(48),1f).apply{marginStart=dp(3);marginEnd=dp(3)})}
   root.addView(nav);setContentView(root)
