@@ -44,7 +44,7 @@ class MainActivity : Activity() {
   promo.addView(pw,LinearLayout.LayoutParams(0,-2,1f));promo.addView(t("✦",48f,coral).apply{gravity=Gravity.CENTER},LinearLayout.LayoutParams(dp(65),dp(90)))
   p.addView(promo,LinearLayout.LayoutParams(-1,dp(125)).apply{topMargin=dp(25);leftMargin=dp(10);rightMargin=dp(10)})
   p.addView(t("SUPRA NESX",43f).apply{gravity=Gravity.CENTER;typeface=Typeface.create("sans-serif-black",Typeface.BOLD);setShadowLayer(2f,2f,3f,lime);setPadding(0,dp(18),0,0)})
-  p.addView(t("PLAYFUL NEO-BRUTALISM EDITION",11f).apply{gravity=Gravity.CENTER;background=bg(yellow);setPadding(dp(15),dp(7),dp(15),dp(7));layoutParams=LinearLayout.LayoutParams(-2,dp(40)).apply{gravity=Gravity.CENTER;bottomMargin=dp(24)})
+  p.addView(t("PLAYFUL NEO-BRUTALISM EDITION",11f).apply{gravity=Gravity.CENTER;background=bg(yellow);setPadding(dp(15),dp(7),dp(15),dp(7));layoutParams=LinearLayout.LayoutParams(-2,dp(40)).apply{gravity=Gravity.CENTER;bottomMargin=dp(24)}})
   val row=LinearLayout(this).apply{orientation=0}
   listOf(Triple("ϟ","INSTANT","Fast response"),Triple("⬟","SECURE","Protected access"),Triple("✦","STABLE","Smooth system")).forEachIndexed{i,a->
    val tile=panel().apply{gravity=Gravity.CENTER;setPadding(dp(5),dp(10),dp(5),dp(10))}
