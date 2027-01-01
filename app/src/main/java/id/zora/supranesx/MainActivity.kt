@@ -63,15 +63,15 @@ class MainActivity : Activity() {
    links.addView(box,LinearLayout.LayoutParams(0,dp(80),1f).apply{marginEnd=if(i==0)dp(8) else 0})
   };p.addView(links)
   p.addView(btn("➤   JOIN SUPRA NESX CHANNEL   ↗",purple){Toast.makeText(this,"Link channel belum diatur.",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,dp(65)).apply{topMargin=dp(18)})
-  p.addView(t("SUPRA NESX  •  VERSION 1.0.1",9f,Color.DKGRAY).apply{gravity=Gravity.CENTER;setPadding(0,dp(15),0,0)})
+  p.addView(t("SUPRA NESX  •  VERSION 1.0.6",9f,Color.DKGRAY).apply{gravity=Gravity.CENTER;setPadding(0,dp(15),0,0)})
   sc.addView(p);setContentView(sc)
  }
  private inner class Art:View(this){val q=Paint(3);override fun onDraw(c:Canvas){val w=width.toFloat();val h=height.toFloat();q.style=Paint.Style.STROKE;q.strokeWidth=dp(5).toFloat();q.color=0x55ffffff;c.drawCircle(w*.25f,h*.3f,dp(45).toFloat(),q);c.drawCircle(w*.25f,h*.3f,dp(60).toFloat(),q);q.style=Paint.Style.FILL;q.color=0xff303b4b.toInt();c.drawRoundRect(w*.5f,h*.03f,w*.96f,h*.7f,dp(38).toFloat(),dp(38).toFloat(),q);q.color=0xff477b58.toInt();c.drawOval(w*.53f,h*.4f,w*.9f,h*1.05f,q);q.color=0xffffd5ad.toInt();c.drawCircle(w*.72f,h*.58f,dp(34).toFloat(),q);q.color=ink;c.drawArc(w*.64f,h*.48f,w*.8f,h*.66f,190f,155f,false,q);q.color=blue;c.drawRect(0f,h*.94f,w,h,q);q.color=coral;c.drawRect(0f,h*.96f,w*.4f,h,q)}}
  private fun login(){
   val p=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(22),dp(22),dp(22),dp(22));setBackgroundColor(paper)}
   p.addView(t("SUPRA NESX",38f).apply{gravity=Gravity.CENTER});p.addView(t("SIGN IN TO CONTINUE",11f).apply{gravity=Gravity.CENTER;setPadding(0,dp(10),0,dp(25))})
-  val box=panel();val name=EditText(this).apply{hint="Username";singleLine=true;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
-  val pass=EditText(this).apply{hint="Password";singleLine=true;inputType=129;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
+  val box=panel();val name=EditText(this).apply{hint="Username";isSingleLine=true;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
+  val pass=EditText(this).apply{hint="Password";isSingleLine=true;inputType=129;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
   box.addView(name,LinearLayout.LayoutParams(-1,dp(52)).apply{bottomMargin=dp(10)});box.addView(pass,LinearLayout.LayoutParams(-1,dp(52)).apply{bottomMargin=dp(14)})
   box.addView(btn("SIGN IN",lime){val n=name.text.toString().trim();if(n.isEmpty()||pass.text.isNullOrEmpty())Toast.makeText(this,"Isi username dan password.",0).show() else{user=n;prefs.edit().putString("user",n).apply();app("HOME")}},LinearLayout.LayoutParams(-1,dp(55)))
   box.addView(t("Login ini masih lokal di perangkat.",11f,Color.DKGRAY));p.addView(box)
@@ -83,7 +83,7 @@ class MainActivity : Activity() {
    0->{
     content.addView(t("DOWNLOAD CENTER",21f))
     content.addView(t("Unduh file melalui tautan yang kamu masukkan.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(16))})
-    val link=EditText(this).apply{hint="Tempel tautan di sini";singleLine=true;inputType=android.text.InputType.TYPE_TEXT_VARIATION_URI;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
+    val link=EditText(this).apply{hint="Tempel tautan di sini";isSingleLine=true;inputType=android.text.InputType.TYPE_TEXT_VARIATION_URI;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
     content.addView(link,LinearLayout.LayoutParams(-1,dp(54)))
     content.addView(btn("PERIKSA TAUTAN",lime){val v=link.text.toString().trim();if(v.startsWith("https://")||v.startsWith("http://"))Toast.makeText(this,"Tautan diterima. Mesin downloader belum dihubungkan.",Toast.LENGTH_LONG).show() else Toast.makeText(this,"Masukkan tautan HTTP atau HTTPS yang valid.",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,dp(54)).apply{topMargin=dp(12)})
     content.addView(t("Status: downloader belum terhubung ke layanan unduhan.",10f,Color.DKGRAY).apply{setPadding(0,dp(12),0,0)})
@@ -92,7 +92,7 @@ class MainActivity : Activity() {
     content.addView(t("TENTANG SUPRA NESX",21f))
     content.addView(t("SUPRA NESX adalah ruang utilitas digital dengan tampilan Neo-Brutalism. Aplikasi ini dikembangkan oleh ZORADEV.",14f).apply{setPadding(0,dp(12),0,dp(15))})
     content.addView(t("INFORMASI APLIKASI",12f).apply{setPadding(0,dp(8),0,dp(6))})
-    listOf("Nama aplikasi  •  SUPRA NESX","Versi  •  1.0.4","Developer  •  ZORADEV","Platform  •  Android Native").forEach{content.addView(t(it,13f).apply{setPadding(dp(10),dp(10),dp(10),dp(10));background=bg(paper);layoutParams=LinearLayout.LayoutParams(-1,dp(44)).apply{bottomMargin=dp(7)}})}
+    listOf("Nama aplikasi  •  SUPRA NESX","Versi  •  1.0.6","Developer  •  ZORADEV","Platform  •  Android Native").forEach{content.addView(t(it,13f).apply{setPadding(dp(10),dp(10),dp(10),dp(10));background=bg(paper);layoutParams=LinearLayout.LayoutParams(-1,dp(44)).apply{bottomMargin=dp(7)}})}
    }
    2->{
     content.addView(t("ETALASE JUALAN",21f))
@@ -122,7 +122,7 @@ class MainActivity : Activity() {
    val panel=toolContent()
    body.addView(panel,LinearLayout.LayoutParams(-1,0,1f).apply{topMargin=dp(12)})
    var downX=0f;var downY=0f
-   panel.setOnTouchListener{v,e->
+   panel.setOnTouchListener{_,e->
     when(e.action){
      android.view.MotionEvent.ACTION_DOWN->{downX=e.x;downY=e.y;true}
      android.view.MotionEvent.ACTION_UP->{val dx=e.x-downX;val dy=e.y-downY;if(kotlin.math.abs(dx)>dp(55)&&kotlin.math.abs(dx)>kotlin.math.abs(dy)){toolTab=(toolTab+if(dx<0)1 else 3)%4;app("TOOLS")};true}
