@@ -1,142 +1,457 @@
 package id.zora.supranesx
+
 import android.app.Activity
-import android.os.Bundle
+import android.app.DownloadManager
 import android.content.Context
-import android.graphics.*
+import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.*
+import java.util.Locale
 
 class MainActivity : Activity() {
- private val paper=Color.rgb(255,246,224); private val ink=Color.rgb(24,24,22)
- private val lime=Color.rgb(194,242,91); private val yellow=Color.rgb(255,211,65)
- private val blue=Color.rgb(126,205,239); private val coral=Color.rgb(255,133,112); private val purple=Color.rgb(177,158,244)
- private lateinit var prefs:android.content.SharedPreferences; private var user=""; private var toolTab=0
- private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
- private fun bg(c:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(22).toFloat();setStroke(dp(3),ink)}
- private fun t(s:String,z:Float,c:Int=ink)=TextView(this).apply{text=s;textSize=z;setTextColor(c);typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD);gravity=Gravity.CENTER_VERTICAL}
- private fun panel(c:Int=Color.WHITE)=LinearLayout(this).apply{orientation=1;setPadding(dp(13),dp(13),dp(13),dp(13));background=bg(c);elevation=dp(3).toFloat()}
- private fun btn(s:String,c:Int,run:()->Unit)=Button(this).apply{text=s;textSize=15f;setTextColor(ink);typeface=Typeface.DEFAULT_BOLD;background=bg(c);setOnClickListener{run()}}
- override fun onCreate(b:Bundle?){super.onCreate(b);window.statusBarColor=paper;window.navigationBarColor=paper
- @Suppress("DEPRECATION") window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
- prefs=getSharedPreferences("supra_nesx",Context.MODE_PRIVATE);user=prefs.getString("user","")?:"";if(user.isBlank())landing() else app("HOME")}
- private fun landing(){
-  val sc=ScrollView(this).apply{setBackgroundColor(paper);isFillViewport=true}
-  val p=LinearLayout(this).apply{orientation=1;setPadding(dp(17),dp(18),dp(17),dp(24))}
-  val top=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(8),dp(12),dp(8));background=bg(Color.WHITE)}
-  val dot=View(this).apply{background=GradientDrawable().apply{shape=1;setColor(lime);setStroke(dp(2),ink)}}
-  top.addView(dot,LinearLayout.LayoutParams(dp(13),dp(13)));top.addView(t("  SUPRA NESX SYSTEM",15f),LinearLayout.LayoutParams(0,-2,1f))
-  top.addView(t("ONLINE",11f).apply{background=bg(lime);setPadding(dp(9),dp(5),dp(9),dp(5))})
-  p.addView(top,LinearLayout.LayoutParams(-1,dp(56)))
-  val hero=FrameLayout(this).apply{background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(0xff72c5d3.toInt(),0xffa2dba9.toInt(),0xff5b9fc1.toInt())).apply{cornerRadius=dp(28).toFloat();setStroke(dp(4),ink)};clipToOutline=true}
-  hero.addView(Art(),FrameLayout.LayoutParams(-1,-1))
-  val words=LinearLayout(this).apply{orientation=1;gravity=Gravity.BOTTOM;setPadding(dp(17),0,0,dp(15))}
-  words.addView(t("SUPRA NESX",31f,Color.WHITE).apply{setShadowLayer(4f,2f,3f,ink)})
-  words.addView(t("NEO-BRUTALISM  •  OFFICIAL VISUAL",10f,yellow))
-  hero.addView(words,FrameLayout.LayoutParams(-1,-1))
-  p.addView(hero,LinearLayout.LayoutParams(-1,dp(205)).apply{topMargin=dp(22)})
-  val promo=panel(lime).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
-  val pw=LinearLayout(this).apply{orientation=1}
-  pw.addView(t("SUPRA NESX  //  WELCOME",10f).apply{background=bg(paper);setPadding(dp(8),dp(5),dp(8),dp(5))})
-  pw.addView(t("WELCOME TO\nYOUR SPACE",24f).apply{setPadding(0,dp(8),0,dp(3))})
-  pw.addView(t("Explore  •  Create  •  Control",11f))
-  promo.addView(pw,LinearLayout.LayoutParams(0,-2,1f));promo.addView(t("✦",48f,coral).apply{gravity=Gravity.CENTER},LinearLayout.LayoutParams(dp(65),dp(90)))
-  p.addView(promo,LinearLayout.LayoutParams(-1,dp(125)).apply{topMargin=dp(25);leftMargin=dp(10);rightMargin=dp(10)})
-  p.addView(t("SUPRA NESX",43f).apply{gravity=Gravity.CENTER;typeface=Typeface.create("sans-serif-black",Typeface.BOLD);setShadowLayer(2f,2f,3f,lime);setPadding(0,dp(18),0,0)})
-  p.addView(t("PLAYFUL NEO-BRUTALISM EDITION",11f).apply{gravity=Gravity.CENTER;background=bg(yellow);setPadding(dp(15),dp(7),dp(15),dp(7));layoutParams=LinearLayout.LayoutParams(-2,dp(40)).apply{gravity=Gravity.CENTER;bottomMargin=dp(24)}})
-  val row=LinearLayout(this).apply{orientation=0}
-  listOf(Triple("ϟ","INSTANT","Fast response"),Triple("⬟","SECURE","Protected access"),Triple("✦","STABLE","Smooth system")).forEachIndexed{i,a->
-   val tile=panel().apply{gravity=Gravity.CENTER;setPadding(dp(5),dp(10),dp(5),dp(10))}
-   tile.addView(t(a.first,26f).apply{gravity=Gravity.CENTER;background=bg(listOf(yellow,lime,blue)[i]);setPadding(dp(13),dp(8),dp(13),dp(8))})
-   tile.addView(t(a.second,12f).apply{gravity=Gravity.CENTER;setPadding(0,dp(8),0,dp(2))})
-   tile.addView(t(a.third,9f,Color.DKGRAY).apply{gravity=Gravity.CENTER})
-   row.addView(tile,LinearLayout.LayoutParams(0,dp(122),1f).apply{marginEnd=if(i<2)dp(8) else 0})
-  };p.addView(row)
-  p.addView(btn("➜   SIGN IN",lime){login()},LinearLayout.LayoutParams(-1,dp(74)).apply{topMargin=dp(27);bottomMargin=dp(16)})
-  val links=LinearLayout(this).apply{orientation=0}
-  listOf(Triple("➤","OFFICIAL CHANNEL","@SUPRANESX"),Triple("★","OWNER","@ZORADEV")).forEachIndexed{i,a->
-   val box=panel().apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(9),dp(9),dp(6),dp(9))}
-   box.addView(t(a.first,22f).apply{background=bg(if(i==0)blue else coral);setPadding(dp(8),dp(7),dp(8),dp(7))})
-   val tx=LinearLayout(this).apply{orientation=1;setPadding(dp(6),0,0,0)}
-   tx.addView(t(a.second,10f));tx.addView(t(a.third,9f,Color.DKGRAY));box.addView(tx)
-   links.addView(box,LinearLayout.LayoutParams(0,dp(80),1f).apply{marginEnd=if(i==0)dp(8) else 0})
-  };p.addView(links)
-  p.addView(btn("➤   JOIN SUPRA NESX CHANNEL   ↗",purple){Toast.makeText(this,"Link channel belum diatur.",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,dp(65)).apply{topMargin=dp(18)})
-  p.addView(t("SUPRA NESX  •  VERSION 1.0.6",9f,Color.DKGRAY).apply{gravity=Gravity.CENTER;setPadding(0,dp(15),0,0)})
-  sc.addView(p);setContentView(sc)
- }
- private inner class Art:View(this){val q=Paint(3);override fun onDraw(c:Canvas){val w=width.toFloat();val h=height.toFloat();q.style=Paint.Style.STROKE;q.strokeWidth=dp(5).toFloat();q.color=0x55ffffff;c.drawCircle(w*.25f,h*.3f,dp(45).toFloat(),q);c.drawCircle(w*.25f,h*.3f,dp(60).toFloat(),q);q.style=Paint.Style.FILL;q.color=0xff303b4b.toInt();c.drawRoundRect(w*.5f,h*.03f,w*.96f,h*.7f,dp(38).toFloat(),dp(38).toFloat(),q);q.color=0xff477b58.toInt();c.drawOval(w*.53f,h*.4f,w*.9f,h*1.05f,q);q.color=0xffffd5ad.toInt();c.drawCircle(w*.72f,h*.58f,dp(34).toFloat(),q);q.color=ink;c.drawArc(w*.64f,h*.48f,w*.8f,h*.66f,190f,155f,false,q);q.color=blue;c.drawRect(0f,h*.94f,w,h,q);q.color=coral;c.drawRect(0f,h*.96f,w*.4f,h,q)}}
- private fun login(){
-  val p=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(22),dp(22),dp(22),dp(22));setBackgroundColor(paper)}
-  p.addView(t("SUPRA NESX",38f).apply{gravity=Gravity.CENTER});p.addView(t("SIGN IN TO CONTINUE",11f).apply{gravity=Gravity.CENTER;setPadding(0,dp(10),0,dp(25))})
-  val box=panel();val name=EditText(this).apply{hint="Username";isSingleLine=true;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
-  val pass=EditText(this).apply{hint="Password";isSingleLine=true;inputType=129;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
-  box.addView(name,LinearLayout.LayoutParams(-1,dp(52)).apply{bottomMargin=dp(10)});box.addView(pass,LinearLayout.LayoutParams(-1,dp(52)).apply{bottomMargin=dp(14)})
-  box.addView(btn("SIGN IN",lime){val n=name.text.toString().trim();if(n.isEmpty()||pass.text.isNullOrEmpty())Toast.makeText(this,"Isi username dan password.",0).show() else{user=n;prefs.edit().putString("user",n).apply();app("HOME")}},LinearLayout.LayoutParams(-1,dp(55)))
-  box.addView(t("Login ini masih lokal di perangkat.",11f,Color.DKGRAY));p.addView(box)
-  p.addView(btn("←  BACK",yellow){landing()},LinearLayout.LayoutParams(-1,dp(55)).apply{topMargin=dp(16)});setContentView(p)
- }
- private fun toolContent():LinearLayout {
-  val content=LinearLayout(this).apply{orientation=1;setPadding(dp(16),dp(18),dp(16),dp(18));background=bg(Color.WHITE)}
-  when(toolTab){
-   0->{
-    content.addView(t("DOWNLOAD CENTER",21f))
-    content.addView(t("Unduh file melalui tautan yang kamu masukkan.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(16))})
-    val link=EditText(this).apply{hint="Tempel tautan di sini";isSingleLine=true;inputType=android.text.InputType.TYPE_TEXT_VARIATION_URI;background=bg(paper);setPadding(dp(12),dp(10),dp(12),dp(10))}
-    content.addView(link,LinearLayout.LayoutParams(-1,dp(54)))
-    content.addView(btn("PERIKSA TAUTAN",lime){val v=link.text.toString().trim();if(v.startsWith("https://")||v.startsWith("http://"))Toast.makeText(this,"Tautan diterima. Mesin downloader belum dihubungkan.",Toast.LENGTH_LONG).show() else Toast.makeText(this,"Masukkan tautan HTTP atau HTTPS yang valid.",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,dp(54)).apply{topMargin=dp(12)})
-    content.addView(t("Status: downloader belum terhubung ke layanan unduhan.",10f,Color.DKGRAY).apply{setPadding(0,dp(12),0,0)})
-   }
-   1->{
-    content.addView(t("TENTANG SUPRA NESX",21f))
-    content.addView(t("SUPRA NESX adalah ruang utilitas digital dengan tampilan Neo-Brutalism. Aplikasi ini dikembangkan oleh ZORADEV.",14f).apply{setPadding(0,dp(12),0,dp(15))})
-    content.addView(t("INFORMASI APLIKASI",12f).apply{setPadding(0,dp(8),0,dp(6))})
-    listOf("Nama aplikasi  •  SUPRA NESX","Versi  •  1.0.6","Developer  •  ZORADEV","Platform  •  Android Native").forEach{content.addView(t(it,13f).apply{setPadding(dp(10),dp(10),dp(10),dp(10));background=bg(paper);layoutParams=LinearLayout.LayoutParams(-1,dp(44)).apply{bottomMargin=dp(7)}})}
-   }
-   2->{
-    content.addView(t("ETALASE JUALAN",21f))
-    content.addView(t("Tempat menampilkan produk dan layanan.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(15))})
-    listOf(Triple("JASA PEMBUATAN WEBSITE","Website profil, landing page, dan kebutuhan digital.",blue),Triple("JASA DIGITAL","Layanan digital sesuai kesepakatan.",yellow),Triple("KATALOG PRODUK","Daftar produk akan ditampilkan di sini.",lime)).forEach{a->val tile=panel(a.third);tile.addView(t(a.first,15f));tile.addView(t(a.second,11f).apply{setPadding(0,dp(5),0,0)});content.addView(tile,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(10)})}
-   }
-   else->{
-    content.addView(t("PUSAT PROMOSI",21f))
-    content.addView(t("Informasi promosi dan pengumuman SUPRA NESX.",12f,Color.DKGRAY).apply{setPadding(0,dp(6),0,dp(15))})
-    val tile=panel(purple);tile.addView(t("PROMO & UPDATE",18f));tile.addView(t("Belum ada kampanye aktif. Informasi terbaru akan muncul di halaman ini.",13f).apply{setPadding(0,dp(8),0,0)});content.addView(tile)
-    content.addView(t("Pastikan informasi promosi diperiksa sebelum melakukan transaksi.",11f,Color.DKGRAY).apply{setPadding(0,dp(14),0,0)})
-   }
-  }
-  return content
- }
- private fun app(page:String){
-  val root=LinearLayout(this).apply{orientation=1;setBackgroundColor(paper)}
-  val body=LinearLayout(this).apply{orientation=1;setPadding(dp(18),dp(22),dp(18),dp(20))}
-  body.addView(t("SUPRA NESX",29f))
-  body.addView(t(if(page=="TOOLS")"TOOLS CENTER  •  SWIPE LEFT / RIGHT" else "CONTROL CENTER  •  $page",11f).apply{setPadding(0,dp(7),0,dp(18))})
-  if(page=="TOOLS"){
-   val labels=listOf("DOWNLOADER","TENTANG","JUALAN","PROMOSI")
-   val strip=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false;clipToPadding=false}
-   val tabs=LinearLayout(this).apply{orientation=0}
-   labels.forEachIndexed{i,label->tabs.addView(btn(label,if(i==toolTab)yellow else Color.WHITE){toolTab=i;app("TOOLS")},LinearLayout.LayoutParams(-2,dp(48)).apply{marginEnd=dp(8)})}
-   strip.addView(tabs);body.addView(strip,LinearLayout.LayoutParams(-1,dp(54)))
-   val panel=toolContent()
-   body.addView(panel,LinearLayout.LayoutParams(-1,0,1f).apply{topMargin=dp(12)})
-   var downX=0f;var downY=0f
-   panel.setOnTouchListener{_,e->
-    when(e.action){
-     android.view.MotionEvent.ACTION_DOWN->{downX=e.x;downY=e.y;true}
-     android.view.MotionEvent.ACTION_UP->{val dx=e.x-downX;val dy=e.y-downY;if(kotlin.math.abs(dx)>dp(55)&&kotlin.math.abs(dx)>kotlin.math.abs(dy)){toolTab=(toolTab+if(dx<0)1 else 3)%4;app("TOOLS")};true}
-     else->true
+    private val bg = Color.rgb(246, 247, 249)
+    private val ink = Color.rgb(18, 25, 38)
+    private val muted = Color.rgb(112, 122, 139)
+    private val blue = Color.rgb(45, 105, 232)
+    private val paleBlue = Color.rgb(230, 238, 255)
+    private val line = Color.rgb(225, 229, 236)
+    private var toolTab = 0
+    private var page = "HOME"
+    private val handler = Handler(Looper.getMainLooper())
+    private var splashFinished = false
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun rounded(color: Int, radius: Int = 18, stroke: Int = Color.TRANSPARENT): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+            if (stroke != Color.TRANSPARENT) setStroke(dp(1), stroke)
+        }
+
+    private fun label(value: String, size: Float, color: Int = ink, bold: Boolean = false): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            typeface = Typeface.create(if (bold) "sans-serif" else "sans-serif-medium", if (bold) Typeface.BOLD else Typeface.NORMAL)
+            includeFontPadding = false
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+    private fun button(value: String, primary: Boolean = true, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = 13f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(if (primary) Color.WHITE else ink)
+            background = rounded(if (primary) blue else Color.WHITE, 14, if (primary) blue else line)
+            setPadding(dp(17), dp(14), dp(17), dp(14))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+
+    private fun card(color: Int = Color.WHITE, radius: Int = 20): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = rounded(color, radius, if (color == Color.WHITE) line else Color.TRANSPARENT)
+        }
+
+    private fun gap(height: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(height)) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = bg
+        window.navigationBarColor = Color.WHITE
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        showSplash()
     }
-   }
-  }else{
-   val box=panel(if(page=="PROFIL")coral else Color.WHITE)
-   when(page){"HOME"->{box.addView(t("HALO, ${user.uppercase()}",22f));box.addView(t("Your space. Your control.",13f))};"ALAT"->box.addView(t("ALAT / UTILITIES",20f));else->{box.addView(t(user.uppercase(),22f));box.addView(btn("KELUAR",yellow){prefs.edit().remove("user").apply();user="";landing()})}}
-   body.addView(box,LinearLayout.LayoutParams(-1,0,1f))
-  }
-  root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
-  val nav=LinearLayout(this).apply{orientation=0;setPadding(dp(5),dp(7),dp(5),dp(7));background=bg(Color.WHITE)}
-  listOf("HOME","ALAT","TOOLS","PROFIL").forEach{item->nav.addView(btn(item,if(item==page)yellow else Color.WHITE){app(item)},LinearLayout.LayoutParams(0,dp(48),1f).apply{marginStart=dp(3);marginEnd=dp(3)})}
-  root.addView(nav);setContentView(root)
- }
+
+    private fun finishSplash() {
+        if (splashFinished) return
+        splashFinished = true
+        landing()
+    }
+
+    private fun showSplash() {
+        val root = FrameLayout(this).apply { setBackgroundColor(ink) }
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        val mark = FrameLayout(this).apply {
+            background = rounded(blue, 28)
+            elevation = dp(18).toFloat()
+        }
+        mark.addView(label("S", 58f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        brand.addView(mark, LinearLayout.LayoutParams(dp(112), dp(112)))
+        brand.addView(label("SUPRA NESX", 28f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = .12f
+            setPadding(0, dp(24), 0, dp(7))
+        })
+        brand.addView(label("MAKE YOUR DIGITAL SPACE", 10f, Color.rgb(164, 179, 204)).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = .18f
+        })
+        root.addView(brand, FrameLayout.LayoutParams(-1, -1))
+        val skip = TextView(this).apply {
+            text = "SKIP  →"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = rounded(0x33ffffff, 12, 0x55ffffff)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            setOnClickListener { finishSplash() }
+        }
+        root.addView(skip, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+            topMargin = dp(24); marginEnd = dp(20)
+        })
+
+        // The video is loaded from app/src/main/res/raw/splash.mp4 when supplied.
+        val videoId = resources.getIdentifier("splash", "raw", packageName)
+        if (videoId != 0) {
+            val video = VideoView(this)
+            root.addView(video, 0, FrameLayout.LayoutParams(-1, -1))
+            video.setVideoURI(Uri.parse("android.resource://$packageName/$videoId"))
+            video.setOnPreparedListener { player ->
+                player.isLooping = false
+                player.setVolume(0f, 0f)
+                video.start()
+                brand.bringToFront()
+                skip.bringToFront()
+                brand.alpha = .0f
+                brand.animate().alpha(1f).setDuration(550).start()
+            }
+            video.setOnCompletionListener { finishSplash() }
+            video.setOnErrorListener { _, _, _ -> finishSplash(); true }
+            handler.postDelayed({ finishSplash() }, 20_000)
+        } else {
+            // Keep the intro screen functional while the actual splash.mp4 asset is pending.
+            mark.scaleX = .82f
+            mark.scaleY = .82f
+            mark.animate().scaleX(1f).scaleY(1f).setDuration(700).setInterpolator(DecelerateInterpolator()).start()
+            handler.postDelayed({ finishSplash() }, 1800)
+        }
+        setContentView(root)
+    }
+
+    private fun landing() {
+        page = "HOME"
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+        }
+        val scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(22), dp(20), dp(26))
+        }
+        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val logo = FrameLayout(this).apply { background = rounded(blue, 12) }
+        logo.addView(label("S", 20f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        top.addView(logo, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val name = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(11), 0, 0, 0)
+            addView(label("SUPRA NESX", 16f, ink, true))
+            addView(label("DIGITAL COMPANION", 9f, muted))
+        }
+        top.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(label("v1.0.7", 10f, muted))
+        body.addView(top)
+
+        body.addView(gap(26))
+        val hero = FrameLayout(this).apply {
+            background = rounded(ink, 26)
+            clipToOutline = true
+            setPadding(dp(20), dp(22), dp(20), dp(20))
+        }
+        val art = HeroArt()
+        hero.addView(art, FrameLayout.LayoutParams(dp(160), dp(170), Gravity.END or Gravity.CENTER_VERTICAL))
+        val heroText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        heroText.addView(label("A BETTER WAY\nTO GET THINGS\nDONE.", 27f, Color.WHITE, true))
+        heroText.addView(label("Your tools. One space.", 11f, 0xffb9c5d8.toInt()).apply { setPadding(0, dp(13), 0, 0) })
+        hero.addView(heroText, FrameLayout.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { rightMargin = dp(100) })
+        body.addView(hero, LinearLayout.LayoutParams(-1, dp(232)))
+
+        body.addView(gap(25))
+        body.addView(sectionTitle("QUICK ACCESS", "Open a workspace"))
+        body.addView(gap(12))
+        val shortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(Triple("01", "Downloader", "ALAT"), Triple("02", "Etalase", "TOOLS"), Triple("03", "Profil", "PROFIL")).forEachIndexed { i, item ->
+            val tile = card()
+            tile.addView(label(item.first, 10f, blue, true))
+            tile.addView(label(item.second, 14f, ink, true).apply { setPadding(0, dp(13), 0, dp(4)) })
+            tile.addView(label("OPEN  ↗", 9f, muted, true))
+            tile.setOnClickListener { if (item.third == "TOOLS") { toolTab = 2; app("TOOLS") } else app(item.third) }
+            shortcuts.addView(tile, LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = if (i < 2) dp(9) else 0 })
+        }
+        body.addView(shortcuts)
+        body.addView(gap(25))
+        body.addView(sectionTitle("EXPLORE", "SUPRA NESX spaces"))
+        body.addView(gap(12))
+        val rows = listOf(
+            Triple("Tools center", "Downloader, about, sales and promotions.", "TOOLS"),
+            Triple("Utilities", "A focused collection of useful tools.", "ALAT"),
+            Triple("Your profile", "Account and application preferences.", "PROFIL")
+        )
+        rows.forEach { item ->
+            val row = card()
+            row.orientation = LinearLayout.HORIZONTAL
+            val txt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            txt.addView(label(item.first, 14f, ink, true))
+            txt.addView(label(item.second, 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+            row.addView(txt, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(label("↗", 19f, blue, true))
+            row.setOnClickListener { app(item.third) }
+            body.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        body.addView(gap(12))
+        body.addView(label("SUPRA NESX  •  CREATED BY ZORADEV", 9f, muted).apply { gravity = Gravity.CENTER })
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(bottomNav("HOME"))
+        setContentView(root)
+    }
+
+    private fun sectionTitle(kicker: String, title: String): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(kicker, 9f, blue, true).apply { letterSpacing = .12f })
+            addView(label(title, 19f, ink, true).apply { setPadding(0, dp(5), 0, 0) })
+        }
+
+    private inner class HeroArt : View(this) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            p.color = 0xff315fd0.toInt()
+            c.drawRoundRect(w * .15f, h * .08f, w * .92f, h * .88f, dp(24).toFloat(), dp(24).toFloat(), p)
+            p.color = 0xff8eb4ff.toInt()
+            c.drawCircle(w * .58f, h * .30f, w * .20f, p)
+            p.color = 0xfff4c66b.toInt()
+            c.drawRoundRect(w * .05f, h * .53f, w * .70f, h * .93f, dp(15).toFloat(), dp(15).toFloat(), p)
+            p.color = 0xff18263d.toInt()
+            c.drawRoundRect(w * .17f, h * .63f, w * .60f, h * .84f, dp(8).toFloat(), dp(8).toFloat(), p)
+            p.color = Color.WHITE
+            c.drawCircle(w * .38f, h * .735f, dp(7).toFloat(), p)
+        }
+    }
+
+    private fun app(target: String) {
+        page = target
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
+        val scroll = ScrollView(this).apply { clipToPadding = false }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+        }
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val title = when (target) {
+            "ALAT" -> "Utilities"
+            "TOOLS" -> "Tools center"
+            "PROFIL" -> "Your profile"
+            else -> "Welcome back"
+        }
+        val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        heading.addView(label("SUPRA NESX", 10f, blue, true))
+        heading.addView(label(title, 25f, ink, true).apply { setPadding(0, dp(4), 0, 0) })
+        head.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(button("HOME", false) { landing() })
+        body.addView(head)
+        body.addView(gap(22))
+
+        when (target) {
+            "HOME" -> {
+                val welcome = card(ink, 24)
+                welcome.addView(label("YOUR SPACE", 10f, 0xff91b4ff.toInt(), true))
+                welcome.addView(label("Keep it simple.\nKeep moving.", 25f, Color.WHITE, true).apply { setPadding(0, dp(10), 0, dp(8)) })
+                welcome.addView(label("A clean place for your digital essentials.", 11f, 0xffc0cada.toInt()))
+                body.addView(welcome)
+                body.addView(gap(22))
+                body.addView(sectionTitle("WORKSPACES", "Choose where to go"))
+                body.addView(gap(12))
+                listOf(Triple("ALAT", "Downloader and utilities", blue), Triple("TOOLS", "About, sales and promotions", 0xffe8efff.toInt()), Triple("PROFIL", "Account and preferences", 0xffffeee7.toInt())).forEach { item ->
+                    val tile = card()
+                    tile.orientation = LinearLayout.HORIZONTAL
+                    val dot = View(this).apply { background = rounded(item.third, 10) }
+                    tile.addView(dot, LinearLayout.LayoutParams(dp(7), dp(48)))
+                    val texts = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(13), 0, 0, 0)
+                        addView(label(item.first, 14f, ink, true))
+                        addView(label(item.second, 10f, muted).apply { setPadding(0, dp(4), 0, 0) })
+                    }
+                    tile.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+                    tile.addView(label("→", 20f, blue, true))
+                    tile.setOnClickListener { app(item.first) }
+                    body.addView(tile, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+                }
+            }
+            "ALAT" -> {
+                body.addView(sectionTitle("UTILITY", "Download center"))
+                body.addView(gap(12))
+                val panel = card()
+                panel.addView(label("DOWNLOAD FILE", 11f, blue, true))
+                panel.addView(label("Paste a direct file link to start a download.", 12f, muted).apply { setPadding(0, dp(8), 0, dp(16) })
+                val input = EditText(this).apply {
+                    hint = "https://example.com/file.zip"
+                    textSize = 13f
+                    singleLine = true
+                    inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
+                    setTextColor(ink)
+                    setHintTextColor(muted)
+                    background = rounded(bg, 12, line)
+                    setPadding(dp(13), dp(13), dp(13), dp(13))
+                }
+                panel.addView(input, LinearLayout.LayoutParams(-1, dp(52)))
+                panel.addView(button("START DOWNLOAD") {
+                    val raw = input.text.toString().trim()
+                    val uri = runCatching { Uri.parse(raw) }.getOrNull()
+                    if (uri == null || (uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) {
+                        Toast.makeText(this, "Masukkan tautan HTTP/HTTPS yang valid.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        runCatching {
+                            val request = DownloadManager.Request(uri)
+                                .setTitle(uri.lastPathSegment?.takeIf { it.isNotBlank() } ?: "SUPRA NESX download")
+                                .setDescription("Downloading with SUPRA NESX")
+                                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                .setAllowedOverMetered(true)
+                                .setAllowedOverRoaming(false)
+                            val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                            manager.enqueue(request)
+                            Toast.makeText(this, "Unduhan dimulai. Periksa notifikasi.", Toast.LENGTH_LONG).show()
+                        }.onFailure {
+                            Toast.makeText(this, "Tidak dapat memulai unduhan.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(13) })
+                body.addView(panel)
+                body.addView(gap(14))
+                val note = card(paleBlue)
+                note.addView(label("DOWNLOAD INFO", 10f, blue, true))
+                note.addView(label("Unduhan dikelola oleh Android Download Manager. Gunakan tautan file langsung yang kamu percaya.", 11f, ink).apply { setPadding(0, dp(7), 0, 0) })
+                body.addView(note)
+            }
+            "TOOLS" -> {
+                body.addView(label("Swipe tabs or tap a category.", 11f, muted))
+                body.addView(gap(12))
+                val names = listOf("DOWNLOADER", "TENTANG", "JUALAN", "PROMOSI")
+                val strip = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false }
+                val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                names.forEachIndexed { i, name ->
+                    tabs.addView(button(name, i == toolTab) { toolTab = i; app("TOOLS") },
+                        LinearLayout.LayoutParams(-2, dp(44)).apply { marginEnd = dp(8) })
+                }
+                strip.addView(tabs)
+                body.addView(strip)
+                body.addView(gap(12))
+                body.addView(toolContent())
+            }
+            "PROFIL" -> {
+                val profile = card(ink, 24)
+                profile.addView(label("GUEST SESSION", 10f, 0xff91b4ff.toInt(), true))
+                profile.addView(label("Welcome to\nSUPRA NESX.", 26f, Color.WHITE, true).apply { setPadding(0, dp(12), 0, dp(8)) })
+                profile.addView(label("Online account sign-in will be connected in the next stage.", 11f, 0xffc0cada.toInt()))
+                body.addView(profile)
+                body.addView(gap(16))
+                val info = card()
+                info.addView(label("ACCOUNT STATUS", 10f, blue, true))
+                info.addView(label("Guest · Not signed in", 14f, ink, true).apply { setPadding(0, dp(8), 0, dp(4)) })
+                info.addView(label("No account data is stored by this preview.", 10f, muted))
+                body.addView(info)
+                body.addView(gap(12))
+                val about = card()
+                about.addView(label("APPLICATION", 10f, blue, true))
+                about.addView(label("SUPRA NESX  •  1.0.7", 13f, ink, true).apply { setPadding(0, dp(8), 0, dp(4)) })
+                about.addView(label("Created by ZORADEV", 10f, muted))
+                body.addView(about)
+            }
+        }
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(bottomNav(target))
+        setContentView(root)
+    }
+
+    private fun toolContent(): LinearLayout {
+        val content = card()
+        when (toolTab) {
+            0 -> {
+                content.addView(label("DOWNLOAD CENTER", 17f, ink, true))
+                content.addView(label("Paste a direct link and let Android handle the download.", 11f, muted).apply { setPadding(0, dp(8), 0, 0) })
+                content.addView(button("OPEN DOWNLOADER") { app("ALAT") }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(15) })
+            }
+            1 -> {
+                content.addView(label("ABOUT SUPRA NESX", 17f, ink, true))
+                content.addView(label("SUPRA NESX is a native Android utility space built by ZORADEV.", 12f, muted).apply { setPadding(0, dp(10), 0, dp(16) })
+                listOf("Application  /  SUPRA NESX", "Developer  /  ZORADEV", "Platform  /  Android Native", "Version  /  1.0.7").forEach { row ->
+                    content.addView(label(row, 11f, ink).apply {
+                        background = rounded(bg, 11, line)
+                        setPadding(dp(12), dp(13), dp(12), dp(13))
+                        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) }
+                    })
+                }
+            }
+            2 -> {
+                content.addView(label("SALES CATALOG", 17f, ink, true))
+                content.addView(label("Product information will appear here when the catalog is published.", 11f, muted).apply { setPadding(0, dp(8), 0, dp(15) })
+                listOf("WEBSITE DEVELOPMENT" to "Profile sites, landing pages and custom web projects.", "DIGITAL SERVICES" to "Digital services and project-based work.", "PRODUCT CATALOG" to "Product listings are not published yet.").forEachIndexed { i, item ->
+                    val tile = card(listOf(paleBlue, 0xfffff3e5.toInt(), 0xffeef4f0.toInt())[i], 15)
+                    tile.addView(label(item.first, 11f, ink, true))
+                    tile.addView(label(item.second, 10f, muted).apply { setPadding(0, dp(6), 0, 0) })
+                    content.addView(tile, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+                }
+            }
+            else -> {
+                content.addView(label("PROMOTIONS", 17f, ink, true))
+                content.addView(label("No active promotion has been published.", 12f, muted).apply { setPadding(0, dp(8), 0, dp(15) })
+                val empty = card(paleBlue, 16)
+                empty.addView(label("NOTHING NEW YET", 10f, blue, true))
+                empty.addView(label("Announcements and campaign details will be shown here when available.", 11f, ink).apply { setPadding(0, dp(7), 0, 0) })
+                content.addView(empty)
+            }
+        }
+        return content
+    }
+
+    private fun bottomNav(selected: String): LinearLayout {
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(8), dp(9), dp(8), dp(9))
+            setBackgroundColor(Color.WHITE)
+            elevation = dp(12).toFloat()
+        }
+        listOf("HOME", "ALAT", "TOOLS", "PROFIL").forEach { item ->
+            val active = item == selected
+            val text = TextView(this).apply {
+                text = item
+                textSize = 10f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setTextColor(if (active) blue else muted)
+                background = if (active) rounded(paleBlue, 12) else rounded(Color.WHITE, 12)
+                setPadding(dp(4), dp(13), dp(4), dp(13))
+                setOnClickListener { app(item) }
+            }
+            nav.addView(text, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(3); marginEnd = dp(3) })
+        }
+        return nav
+    }
 }
