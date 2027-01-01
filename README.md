@@ -1,16 +1,13 @@
 # SUPRA NESX
 
-Android WebView app with a Neo-Brutalism interface.
+Native Android application. The interface is built with Android views in Kotlin; it does not use WebView.
 
 ## Build APK
 Push to `main` or run **Build SUPRA NESX APK** from GitHub Actions. Download the generated APK from the workflow run's Artifacts section.
 
 - Application ID: `id.zora.supranesx`
-- Version: `1.0.0` (versionCode 1)
+- Version: `1.0.1` (versionCode 2)
 - Minimum Android: 6.0 (API 23)
 
-## Optional video assets
-Place `splash.mp4` and `featured.mp4` in `app/src/main/assets/` to enable the splash and featured videos. The interface still opens if these files are not present.
-
 ## Current scope
-The sign-in screen is a local UI demonstration, not secure server authentication. CPU usage is not exposed by Android WebView; battery percentage is shown only where the browser supports the Battery API.
+The sign-in screen is a local UI demonstration, not secure server authentication. Device battery percentage is read using Android's BatteryManager. CPU usage is not displayed because Android restricts reliable per-app CPU reporting.
